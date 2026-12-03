@@ -188,8 +188,6 @@ export function step(state: RunState, input: Input, registry: Asset[] = DEFAULT_
     const next = { ...state, inspected: already ? state.inspected : [...state.inspected, asset.id] };
     if (!already) {
       next.provenanceScore += 5;
-      // hidden room bonus
-      if (floor.hiddenRoom) next.gold += 3;
     }
     return next;
   }
@@ -212,7 +210,7 @@ export function step(state: RunState, input: Input, registry: Asset[] = DEFAULT_
     }
     // hidden room pickup
     if (floor.hiddenRoom && nx === floor.hiddenRoom.x && ny === floor.hiddenRoom.y) {
-      next.gold += 2;
+      next.gold += 3;
       next.provenanceScore += 2;
     }
     // exit
@@ -236,14 +234,18 @@ export function step(state: RunState, input: Input, registry: Asset[] = DEFAULT_
               next.licenseConflicts += 1;
             }
           }
-          // lineage synergy
-          const sameLineage = next.inventory.filter((id) => {
+          // lineage synergy: score pairs via lineageMatch/lineageScore
+          let synergy = 0;
+          let matches = 0;
+          for (const id of next.inventory) {
             const a = getAsset(id, registry);
-            return a && a.provenance.lineage === relic.provenance.lineage;
-          }).length;
-          if (sameLineage >= 2) next.provenanceScore += 4;
-          void lineageMatch;
-          void lineageScore;
+            if (!a) continue;
+            if (lineageMatch(relic.provenance, a.provenance)) {
+              matches++;
+              synergy += lineageScore(relic.provenance, a.provenance);
+            }
+          }
+          if (matches >= 2) next.provenanceScore += synergy;
         }
       }
       next = advanceFloor(next);

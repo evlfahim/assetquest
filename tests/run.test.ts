@@ -86,3 +86,12 @@ describe('summary status', () => {
     expect(s.floor).toBe(MAX_FLOORS + 1);
   });
 });
+
+describe('availableUpgrades guarantee', () => {
+  it('always returns 3 options across seeds', () => {
+    for (let seed = 1; seed <= 20; seed++) {
+      const s = { ...createRun(seed), status: 'upgrade' as const };
+      expect(availableUpgrades(s).length).toBe(3);
+    }
+  });
+});

@@ -93,7 +93,9 @@ export function availableUpgrades(state: RunState, registry: Asset[] = DEFAULT_R
     const bm = inventoryLineages.has(b.provenance.lineage) ? 1 : 0;
     return bm - am;
   });
-  for (let i = 0; i < 3; i++) {
+  let attempts = 0;
+  while (options.length < 3 && attempts < 30) {
+    attempts++;
     const asset = sorted[Math.floor(r() * Math.min(sorted.length, 6))];
     if (!asset || used.has(asset.id)) continue;
     used.add(asset.id);
@@ -101,7 +103,7 @@ export function availableUpgrades(state: RunState, registry: Asset[] = DEFAULT_R
     const kind = kinds[Math.floor(r() * kinds.length)];
     const amount = kind === 'hp' ? 4 + Math.floor(r() * 4) : kind === 'gold' ? 5 + Math.floor(r() * 8) : 2 + Math.floor(r() * 4);
     options.push({
-      id: `upg-${state.floor}-${i}`,
+      id: `upg-${state.floor}-${options.length}`,
       assetId: asset.id,
       label: `${asset.name}: ${kind === 'hp' ? `+${amount} max HP` : kind === 'gold' ? `+${amount} gold` : `+${amount} provenance`}`,
       lineage: asset.provenance.lineage,
@@ -109,7 +111,23 @@ export function availableUpgrades(state: RunState, registry: Asset[] = DEFAULT_R
       amount,
     });
   }
-  return options;
+  // pad with generic fallbacks so the UI always shows 3 options
+  const fallbackKinds: UpgradeOption['kind'][] = ['gold', 'score', 'hp'];
+  let fi = 0;
+  while (options.length < 3) {
+    const kind = fallbackKinds[fi % fallbackKinds.length];
+    const amount = kind === 'hp' ? 4 : kind === 'gold' ? 6 : 3;
+    options.push({
+      id: `upg-${state.floor}-pad-${fi}`,
+      assetId: '',
+      label: `Fallback: ${kind === 'hp' ? `+${amount} max HP` : kind === 'gold' ? `+${amount} gold` : `+${amount} provenance`}`,
+      lineage: 'generic',
+      kind,
+      amount,
+    });
+    fi++;
+  }
+  return options.slice(0, 3);
 }
 
 function applyUpgrade(state: RunState, opt: UpgradeOption): RunState {

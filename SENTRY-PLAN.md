@@ -37,5 +37,5 @@ Core logic (run state, asset registry, provenance rules, combat, upgrades) lives
 - [x] 8. Wire `src/main.ts`: fixed-step loop, input handling, save/load via localStorage, title/continue flow
 - [x] 9. Add `src/core/index.ts` as the plugin entry point exporting the pure core API; write a smoke test importing only the core
 - [x] 10. Add end-of-run provenance report screen and localStorage persistence of best runs
-- [ ] 11. Run full test suite and a headless smoke check (`npm test`, `npm run build`)
+- [x] 11. Run full test suite and a headless smoke check (`npm test`, `npm run build`)
 - [ ] 12. Write README.md: how to run locally, controls, how to turn the core into a plugin (import `src/core`, drive `step`, render via host), and asset credits

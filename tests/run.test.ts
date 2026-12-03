@@ -95,3 +95,29 @@ describe('availableUpgrades guarantee', () => {
     }
   });
 });
+
+describe('provenance-gated loot', () => {
+  it('grants relic only when the matching asset family was inspected', () => {
+    let s = createRun(7);
+    s = { ...s, status: 'playing' };
+    // inspect floor asset
+    s = step(s, { type: 'inspect' });
+    expect(s.inspected.length).toBe(1);
+    // teleport player next to exit
+    const floor = getFloor(s);
+    s = { ...s, player: { x: floor.width - 1, y: floor.height - 2 } };
+    const before = s.inventory.length;
+    s = step(s, { type: 'move', dx: 0, dy: 1 });
+    expect(s.inventory.length).toBe(before + 1);
+  });
+
+  it('withholds relic when family not inspected', () => {
+    let s = createRun(7);
+    s = { ...s, status: 'playing' };
+    const floor = getFloor(s);
+    s = { ...s, player: { x: floor.width - 1, y: floor.height - 2 } };
+    const before = s.inventory.length;
+    s = step(s, { type: 'move', dx: 0, dy: 1 });
+    expect(s.inventory.length).toBe(before);
+  });
+});

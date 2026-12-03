@@ -220,8 +220,13 @@ export function step(state: RunState, input: Input, registry: Asset[] = DEFAULT_
       // collect a relic from the floor asset lineage
       const floorAsset = currentFloorAsset(state, registry);
       if (floorAsset) {
+        // provenance-gated loot: relic only if the matching asset family was inspected
+        const inspectedLineages = new Set(
+          state.inspected.map((id) => getAsset(id, registry)?.provenance.lineage).filter(Boolean) as string[]
+        );
+        const familyInspected = inspectedLineages.has(floorAsset.provenance.lineage);
         const relics = registry.filter((a) => a.kind === 'sprite' && a.provenance.lineage === floorAsset.provenance.lineage);
-        if (relics.length > 0) {
+        if (familyInspected && relics.length > 0) {
           const relic = relics[0];
           next.inventory = [...next.inventory, relic.id];
           // license conflict check vs existing inventory

@@ -1,0 +1,73 @@
+import { describe, it, expect } from 'vitest';
+import { createRun, step, getFloor, availableUpgrades, runSummary } from '../src/core/run';
+import { REGISTRY } from '../src/core/assets';
+
+describe('run core', () => {
+  it('creates a deterministic run', () => {
+    const a = createRun(42);
+    const b = createRun(42);
+    expect(a).toEqual(b);
+    expect(a.status).toBe('playing');
+    expect(a.hp).toBe(20);
+  });
+
+  it('floor is deterministic per seed/floor', () => {
+    const s = createRun(7);
+    const f1 = getFloor(s);
+    const f2 = getFloor(s);
+    expect(f1).toEqual(f2);
+    expect(f1.assetId).toBeTruthy();
+  });
+
+  it('inspect adds score and records asset', () => {
+    let s = createRun(1);
+    s = step(s, { type: 'inspect' });
+    expect(s.inspected.length).toBe(1);
+    expect(s.provenanceScore).toBeGreaterThan(0);
+    const before = s.provenanceScore;
+    s = step(s, { type: 'inspect' });
+    expect(s.provenanceScore).toBe(before); // no double-count
+  });
+
+  it('movement is clamped to floor bounds', () => {
+    let s = createRun(1);
+    s = step(s, { type: 'move', dx: -10, dy: -10 });
+    expect(s.player.x).toBeGreaterThanOrEqual(0);
+    expect(s.player.y).toBeGreaterThanOrEqual(0);
+  });
+
+  it('reaching exit advances floor and enters upgrade status', () => {
+    let s = createRun(1);
+    // walk right/down to exit
+    for (let i = 0; i < 50 && s.status === 'playing'; i++) {
+      const f = getFloor(s);
+      if (s.player.x < f.width - 1) s = step(s, { type: 'move', dx: 1, dy: 0 });
+      else if (s.player.y < f.height - 1) s = step(s, { type: 'move', dx: 0, dy: 1 });
+      else break;
+    }
+    expect(s.status === 'upgrade' || s.status === 'dead').toBe(true);
+  });
+
+  it('upgrade choice applies effect and returns to playing', () => {
+    let s = createRun(1);
+    s = { ...s, status: 'upgrade' };
+    const opts = availableUpgrades(s);
+    expect(opts.length).toBeGreaterThan(0);
+    const hpBefore = s.hp;
+    s = step(s, { type: 'choose', choice: 0 });
+    expect(s.status).toBe('playing');
+    expect(s.hp !== hpBefore || s.gold > 0 || s.provenanceScore > 0).toBe(true);
+  });
+
+  it('run summary reports lineage coverage', () => {
+    let s = createRun(1);
+    s = step(s, { type: 'inspect' });
+    const summary = runSummary(s);
+    expect(summary.inspectedCount).toBe(1);
+    expect(summary.lineageCoverage).toBe(1);
+  });
+
+  it('registry is non-empty', () => {
+    expect(REGISTRY.length).toBeGreaterThan(0);
+  });
+});

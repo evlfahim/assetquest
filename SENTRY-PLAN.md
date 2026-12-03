@@ -27,7 +27,7 @@ TypeScript + Vite + Vitest, Canvas 2D pixel-art renderer, native Web Audio, no r
 Core logic (run state, asset registry, provenance rules, combat, upgrades) lives in a dependency-free `src/core` module with no DOM/Canvas imports; the browser UI is a thin shell over it. Wrap as a plugin by importing `src/core` into any host (e.g., a game engine, a web app, or a Sentry-style tool) and driving it with `step(state, input)` and rendering via the host's own canvas or DOM; the core can also be compiled to a single ESM bundle for embedding.
 
 ## Steps
-- [ ] 1. Scaffold project: `npm init -y`, install typescript, vite, vitest; add `npm test` script; commit skeleton
+- [x] 1. Scaffold project: `npm init -y`, install typescript, vite, vitest; add `npm test` script; commit skeleton
 - [ ] 2. Create `src/core/types.ts` (RunState, Asset, Provenance, Floor) and `src/core/assets.ts` with a seeded asset registry of ~20 sprites/textures/levels, each with provenance metadata
 - [ ] 3. Write `src/core/provenance.ts`: license-compatibility and lineage-match rules with unit tests (Vitest)
 - [ ] 4. Implement `src/core/run.ts`: seeded movement, combat, floor progression, inspect action, and upgrade/shop decisions driven by provenance; add unit tests

@@ -40,6 +40,6 @@ Core logic (run state, asset registry, provenance rules, combat, upgrades) lives
 - [x] 11. Run full test suite and a headless smoke check (`npm test`, `npm run build`)
 - [x] 12. Write README.md: how to run locally, controls, how to turn the core into a plugin (import `src/core`, drive `step`, render via host), and asset credits
 - [x] 13. Add a core path that sets status 'summary' (e.g., after final floor) and wire the report screen to it
-- [ ] 14. Guarantee availableUpgrades returns 3 options (pad or re-roll) so 1/2/3 hints match the UI
+- [x] 14. Guarantee availableUpgrades returns 3 options (pad or re-roll) so 1/2/3 hints match the UI
 - [ ] 15. Implement provenance-gated loot: grant relics only when the matching asset family was inspected
 - [ ] 16. Use lineageMatch/lineageScore in the synergy logic and grant the hidden-room bonus on visiting the room, not on inspect

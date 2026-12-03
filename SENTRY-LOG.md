@@ -1,0 +1,1 @@
+- 2026-12-03 10:35 Step 1 done: Scaffolded AssetQuest: package.json (type:module, scripts dev/build/preview/test), tsconfig.json (strict), vite.config.ts, index.html, src/main.ts placeholder, tests/smoke.test.ts. npm test passes (1 test), tsc --noEmit clean, vite build succeeds. Committed skeleton.

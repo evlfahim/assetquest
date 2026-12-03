@@ -4,9 +4,46 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>AssetQuest</title>
+    <style>
+      :root { color-scheme: dark; }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: #0d0a1a; color: #e8e0ff; font-family: ui-monospace, monospace; display: flex; flex-direction: column; align-items: center; padding: 12px; }
+      h1 { font-size: 1.4rem; letter-spacing: 0.2em; margin: 0 0 8px; color: #c9b8ff; }
+      #hud { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+      .aq-hud-cell { background: #171226; border: 1px solid #3a2f5a; padding: 4px 10px; border-radius: 6px; display: flex; flex-direction: column; align-items: center; min-width: 64px; }
+      .aq-hud-label { font-size: 0.6rem; color: #8f83b8; text-transform: uppercase; letter-spacing: 0.1em; }
+      .aq-hud-value { font-size: 0.95rem; font-weight: bold; }
+      #stage { position: relative; }
+      canvas { background: #0d0a1a; border: 1px solid #3a2f5a; border-radius: 8px; image-rendering: pixelated; }
+      #card { position: absolute; top: 8px; right: 8px; width: 260px; background: #171226; border: 2px solid #c9b8ff; border-radius: 8px; padding: 10px; display: none; }
+      #card.open { display: block; }
+      #card h2 { font-size: 0.95rem; margin: 0 0 6px; color: #fff; }
+      #card dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; font-size: 0.7rem; margin: 0 0 6px; }
+      #card dt { color: #8f83b8; text-transform: uppercase; font-size: 0.55rem; letter-spacing: 0.1em; align-self: center; }
+      #card dd { margin: 0; color: #e8e0ff; }
+      .aq-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
+      .aq-tag { background: #2a2145; border: 1px solid #4a3d75; border-radius: 4px; padding: 1px 6px; font-size: 0.6rem; color: #c9b8ff; }
+      .aq-license-note { font-size: 0.65rem; color: #ffd700; margin: 0; }
+      #nav { position: absolute; bottom: 8px; right: 8px; font-size: 0.7rem; color: #8f83b8; }
+      #overlay { position: absolute; inset: 0; background: rgba(10, 8, 20, 0.88); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; border-radius: 8px; text-align: center; }
+      #overlay h2 { font-size: 1.6rem; letter-spacing: 0.15em; color: #c9b8ff; margin: 0; }
+      #overlay p { font-size: 0.8rem; color: #9d8fc4; margin: 0; }
+      #overlay .aq-summary-list { list-style: none; padding: 0; margin: 0; font-size: 0.8rem; line-height: 1.7; color: #e8e0ff; }
+      .aq-high-contrast { border-color: #fff !important; background: #000 !important; color: #fff !important; }
+      .aq-high-contrast .aq-hud-label, .aq-high-contrast .aq-hud-value, .aq-high-contrast dd, .aq-high-contrast h2 { color: #fff !important; }
+      #hint { margin-top: 8px; font-size: 0.65rem; color: #6f6390; }
+    </style>
   </head>
   <body>
-    <canvas id="game" width="960" height="540"></canvas>
+    <h1>ASSETQUEST</h1>
+    <div id="hud"></div>
+    <div id="stage">
+      <canvas id="game" width="960" height="540"></canvas>
+      <div id="card" role="dialog" aria-label="Provenance card"></div>
+      <div id="nav"></div>
+      <div id="overlay"></div>
+    </div>
+    <div id="hint">Arrows/WASD move · E inspect · 1/2/3 choose · Enter start/confirm · C continue · M mute · H contrast</div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

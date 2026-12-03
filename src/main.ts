@@ -3,12 +3,12 @@ import type { Input, RunState } from './core/types';
 import { createRun, step, availableUpgrades, currentFloorAsset } from './core/run';
 import { getAsset } from './core/assets';
 import { render } from './ui/renderer';
-import { buildHudModel, renderHud, buildSummaryModel, inventoryNames } from './ui/hud';
+import { buildHudModel, renderHud } from './ui/hud';
+import { buildReportModel, renderReport, loadBestRuns, recordBestRun } from './ui/report';
 import { createNav, handleKey, renderCard, renderNav } from './ui/inspect';
 import { AudioEngine } from './ui/audio';
 
 const SAVE_KEY = 'assetquest.save.v1';
-const BEST_KEY = 'assetquest.best.v1';
 const FIXED_STEP = 1000 / 60;
 
 interface SaveData {
@@ -40,19 +40,17 @@ function clearSave(): void {
 }
 
 function loadBest(): { score: number; floor: number } | null {
-  try {
-    const raw = localStorage.getItem(BEST_KEY);
-    if (!raw) return null;
-    return JSON.parse(raw);
-  } catch { return null; }
+  const runs = loadBestRuns(localStorage);
+  return runs.length ? { score: runs[0].score, floor: runs[0].floor } : null;
 }
 
 function saveBest(state: RunState): void {
-  try {
-    const prev = loadBest();
-    const cur = { score: state.provenanceScore, floor: state.floor };
-    if (!prev || cur.score > prev.score) localStorage.setItem(BEST_KEY, JSON.stringify(cur));
-  } catch { /* ignore */ }
+  recordBestRun(localStorage, {
+    score: state.provenanceScore,
+    floor: state.floor,
+    inspectedCount: state.inspected.length,
+    lineageCoverage: new Set(state.inspected.map((id) => getAsset(id)?.provenance.lineage).filter(Boolean)).size,
+  });
 }
 
 function isReducedMotion(): boolean {
@@ -124,18 +122,13 @@ function boot(): void {
       return;
     }
     if (state.status === 'summary' || state.status === 'dead') {
-      const h = document.createElement('h2'); h.textContent = state.status === 'dead' ? 'RUN ENDED' : 'RUN COMPLETE';
-      const model = buildSummaryModel(state);
-      const list = document.createElement('ul');
-      list.className = 'aq-summary-list';
-      for (const line of model.lines) {
-        const li = document.createElement('li'); li.textContent = line; list.appendChild(li);
-      }
-      const inv = inventoryNames(state);
-      const invP = document.createElement('p');
-      invP.textContent = inv.length ? `Relics: ${inv.join(', ')}` : 'No relics collected.';
+      const bestRuns = loadBestRuns(localStorage);
+      const model = buildReportModel(state, bestRuns);
+      const report = document.createElement('div');
+      report.className = 'aq-report-wrap';
+      renderReport(report, model, { highContrast });
       const hint = document.createElement('p'); hint.textContent = 'Enter: new run';
-      overlay.append(h, list, invP, hint);
+      overlay.append(report, hint);
       overlay.style.display = 'flex';
       return;
     }
@@ -228,6 +221,7 @@ function boot(): void {
       else if (state.gold > prevGold) cue('pickup');
       if (state.status === 'upgrade' && prevStatus === 'playing') cue('exit');
       if (state.status === 'dead' && prevStatus === 'playing') { cue('death'); saveBest(state); }
+      if (state.status === 'summary' && prevStatus === 'playing') { cue('exit'); saveBest(state); }
       saveGame(state);
       refresh();
       return;

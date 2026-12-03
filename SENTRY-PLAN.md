@@ -42,4 +42,4 @@ Core logic (run state, asset registry, provenance rules, combat, upgrades) lives
 - [x] 13. Add a core path that sets status 'summary' (e.g., after final floor) and wire the report screen to it
 - [x] 14. Guarantee availableUpgrades returns 3 options (pad or re-roll) so 1/2/3 hints match the UI
 - [x] 15. Implement provenance-gated loot: grant relics only when the matching asset family was inspected
-- [ ] 16. Use lineageMatch/lineageScore in the synergy logic and grant the hidden-room bonus on visiting the room, not on inspect
+- [x] 16. Use lineageMatch/lineageScore in the synergy logic and grant the hidden-room bonus on visiting the room, not on inspect

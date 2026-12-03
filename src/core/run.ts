@@ -18,6 +18,8 @@ export interface RunContext {
 
 const DEFAULT_REGISTRY = REGISTRY;
 
+export const MAX_FLOORS = 5;
+
 function rng(state: RunState): () => number {
   // derive a deterministic stream from rngState
   return mulberry32(state.rngState >>> 0);
@@ -119,9 +121,14 @@ function applyUpgrade(state: RunState, opt: UpgradeOption): RunState {
 }
 
 function advanceFloor(state: RunState): RunState {
-  const next = { ...state, floor: state.floor + 1, status: 'upgrade' as const };
+  const next = { ...state, floor: state.floor + 1 };
   next.player = { x: 1, y: 1 };
   next.rngState = nextRngState(next, 3);
+  if (state.floor >= MAX_FLOORS) {
+    next.status = 'summary';
+  } else {
+    next.status = 'upgrade';
+  }
   return next;
 }
 

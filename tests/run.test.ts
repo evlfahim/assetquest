@@ -71,3 +71,18 @@ describe('run core', () => {
     expect(REGISTRY.length).toBeGreaterThan(0);
   });
 });
+
+describe('summary status', () => {
+  it('sets status summary after final floor', async () => {
+    const { MAX_FLOORS } = await import('../src/core/run');
+    let s = createRun(1);
+    s = { ...s, floor: MAX_FLOORS };
+    // force exit by teleporting player to exit cell
+    const f = getFloor(s);
+    s = { ...s, player: { x: f.width - 1, y: f.height - 1 } };
+    // move one step into exit cell (already there) — step with move dx=0 dy=0 triggers exit check
+    s = step(s, { type: 'move', dx: 0, dy: 0 });
+    expect(s.status).toBe('summary');
+    expect(s.floor).toBe(MAX_FLOORS + 1);
+  });
+});

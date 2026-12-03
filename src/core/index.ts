@@ -24,5 +24,6 @@ export {
   availableUpgrades,
   step,
   runSummary,
+  MAX_FLOORS,
 } from './run';
 export type { UpgradeOption, RunContext } from './run';

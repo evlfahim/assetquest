@@ -31,7 +31,7 @@ Core logic (run state, asset registry, provenance rules, combat, upgrades) lives
 - [x] 2. Create `src/core/types.ts` (RunState, Asset, Provenance, Floor) and `src/core/assets.ts` with a seeded asset registry of ~20 sprites/textures/levels, each with provenance metadata
 - [x] 3. Write `src/core/provenance.ts`: license-compatibility and lineage-match rules with unit tests (Vitest)
 - [x] 4. Implement `src/core/run.ts`: seeded movement, combat, floor progression, inspect action, and upgrade/shop decisions driven by provenance; add unit tests
-- [ ] 5. Build `src/ui/renderer.ts`: Canvas pixel-art diorama rendering the run and the inspected asset
+- [x] 5. Build `src/ui/renderer.ts`: Canvas pixel-art diorama rendering the run and the inspected asset
 - [ ] 6. Build `src/ui/inspect.ts`: provenance card overlay (author, license, source, version, tags, lineage) with keyboard navigation
 - [ ] 7. Build `src/ui/hud.ts` and `src/ui/audio.ts`: HUD, run summary, synthesized Web Audio cues
 - [ ] 8. Wire `src/main.ts`: fixed-step loop, input handling, save/load via localStorage, title/continue flow
